@@ -1,0 +1,7 @@
+node_modules/
+out/
+models/
+sfx/kit/
+sfx/.raw_*
+.venv/
+raw/
