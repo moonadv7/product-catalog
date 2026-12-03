@@ -54,6 +54,7 @@ def cues_for(TL):
     def c(t, f, g=0, rate=1.0, d=None): C.append({'t': round(t, 3), 'f': f, 'g': g, 'rate': rate, **({'d': round(d, 3)} if d else {})})
     keys = ['key1', 'key2', 'key3', 'key4']
     c(0.0, 'deep', -3); c(TL['pull'][0], 'air', -9)
+    if TL.get('searchTap'): c(TL['searchTap'], 'tap', -3); c(TL['sheet'][0], 'air', -11, 0.9)
     nb = 0
     for i, r in enumerate(TL['rounds']):
         if r.get('clear'): c(r['clear'], 'key2', -9, 0.9)
@@ -61,7 +62,10 @@ def cues_for(TL):
             c(r['type'] + j * r['step'], keys[j % 4], -7 - 2 * (j % 2), 1 + ((j * 7) % 5 - 2) * 0.02, r['step'] * 0.8 if r['step'] < 0.065 else None)
         c(r['enter'], 'key3', -5, 0.84); c(r['cut'] - 0.3, 'dive', -4)
         c(r['tap'], 'tap', -3); c(r['pop'] + 0.03, 'air', -12, 1.3)
-        if r['box'] == 'bag':
+        if r['box'] == 'cart':                          # held big, then a soft drop into their cart icon
+            c(r['up'] + 0.05, 'air', -16, 0.8); c(r['fall'] + 0.05, 'air', -12, 1.1)
+            c(r['in'] - 0.01, 'knock', -8); c(r['in'], 'low', -15, 0.9)
+        elif r['box'] == 'bag':
             c(r['up'], 'bag_rise', -6 if i == 0 else -9); c(r['fall'], 'air', -15, 0.9)
             c(r['in'] - 0.03, 'bag_in', -3); c(r['in'], 'low', -16, 0.9)
         else:
@@ -72,7 +76,9 @@ def cues_for(TL):
         for i, t0 in enumerate(P['out']):
             last = i == len(P['out']) - 1
             c(t0 + P['fallDur'] - 0.03, 'bag_in', -1 if last else -3); c(t0 + P['fallDur'], 'low', -12 if last else -16, 0.9)
-    c(TL['lift'][0] - 0.03, 'lift', -3); c(TL['whip'][0] - 0.05, 'dive', -7, 1.1)
+    if TL.get('pour') is not None or 'bag' in {r['box'] for r in TL['rounds']}: c(TL['lift'][0] - 0.03, 'lift', -3)
+    else: c(TL['lift'][0] - 0.05, 'dive', -5, 0.9)
+    c(TL['whip'][0] - 0.05, 'dive', -7, 1.1)
     c(TL['slash'][0], 'dagger', -3); c(TL['slash'][0] + 0.08, 'low', -14); c(TL['split'][0], 'dagger', -5, 0.9)
     c(TL['endText'] - 0.05, 'deep', -3, 0.94)
     return C

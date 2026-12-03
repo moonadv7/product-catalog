@@ -1,0 +1,12 @@
+{
+ "key1": {"file": "raw/single_key.mp3", "near": 0.11, "dur": 0.075, "search": 0.14},
+ "key2": {"file": "raw/key_presses.mp3", "near": 0.05, "dur": 0.075, "search": 0.1},
+ "key3": {"file": "raw/key_presses.mp3", "near": 0.22, "dur": 0.075, "search": 0.1},
+ "key4": {"file": "raw/laptop_key.mp3", "near": 0.12, "dur": 0.075, "search": 0.1},
+ "air": {"file": "raw/air_woosh.mp3", "near": 0.09, "dur": 1.1, "fade": 0.3, "rel": 0.05, "search": 1.4},
+ "dive": {"file": "raw/wind_swoosh.mp3", "near": 0.16, "dur": 1.15, "fade": 0.35, "rel": 0.05, "search": 1.0},
+ "dagger": {"file": "raw/dagger_woosh.mp3", "near": 0.05, "dur": 0.27, "fade": 0.06, "search": 0.2},
+ "deep": {"file": "raw/movie_impact.mp3", "near": 0.05, "dur": 3.6, "fade": 1.2, "rel": 0.05, "search": 0.94},
+ "low": {"file": "raw/quick_zoom_impact.mp3", "near": 0.08, "dur": 1.1, "fade": 0.5, "rel": 0.05, "search": 0.44},
+ "knock": {"file": "raw/impact_blow.mp3", "near": 0.11, "dur": 0.32, "fade": 0.12, "search": 0.13}
+}

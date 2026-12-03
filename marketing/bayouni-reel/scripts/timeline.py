@@ -39,7 +39,7 @@ def speech(rel, gap=0.22):
 
 def build(short):
     items = CFG['items']
-    bags = [i for i in items if i.get('into', 'bag') == 'bag']
+    bags = [i for i in items if i.get('into', 'bag') in ('bag', 'cart')]
     baskets = [i for i in items if i.get('into') == 'basket']
     if items != bags + baskets:
         sys.exit('config.items: put every "into": "bag" item before the "basket" ones (the basket pours into the bag at the end)')
@@ -59,6 +59,10 @@ def build(short):
     else:
         TL = {'words': [w0 + i * wstep for i in range(words)]}
         pull0 = w0 + (words - 1) * wstep + (0.45 if short else 0.64)
+    if CFG['opening'].get('sheet'):                     # their search opens as a sheet from the bottom bar's «بحث»
+        TL['searchTap'] = pull0
+        TL['sheet'] = [pull0 + 0.06, pull0 + 0.5]
+        pull0 += 0.5
     TL['pull'] = [pull0, pull0 + (0.6 if short else 0.75)]
     R = []
     # hold = how long a product stays big before it drops: long enough to be seen (about a second in the film)
@@ -83,6 +87,9 @@ def build(short):
         if r['box'] == 'bag':
             up, fall, close, inn, end = bag_t
             r.update(up=r['pop'] + up, fall=r['pop'] + fall); r['close'] = r['fall'] + close; r['in'] = r['close'] + inn; r['end'] = r['in'] + end
+        elif r['box'] == 'cart':                        # held big about a second, then it drops into their cart icon
+            up, fall, inn, end = (0.7, 1.2, 0.4, 0.3) if short else (0.85, 1.55, 0.45, 0.4)
+            r.update(up=r['pop'] + up, fall=r['pop'] + fall); r['in'] = r['fall'] + inn; r['end'] = r['in'] + end
         else:
             up, fall, inn, end = basket_t
             r.update(up=r['pop'] + up, fall=r['pop'] + fall); r['in'] = r['fall'] + inn; r['end'] = r['in'] + end
@@ -99,8 +106,12 @@ def build(short):
         last_in = P0 - 0.2
     after = 0.2 if short else 0.3
     hold = (CFG.get('final') or {}).get('holdSec', 1.3) * (0.58 if short else 1)
-    TL['lift'] = [last_in + after, last_in + after + 0.45]
-    TL['whip'] = [TL['lift'][0] + 0.3, TL['lift'][0] + 0.64]
+    if CFG.get('bag'):
+        TL['lift'] = [last_in + after, last_in + after + 0.45]
+        TL['whip'] = [TL['lift'][0] + 0.3, TL['lift'][0] + 0.64]
+    else:                                               # no bag: the camera dives into their cart icon onto the cart page
+        TL['lift'] = [last_in + after + 0.15, last_in + after + 0.85]
+        TL['whip'] = [TL['lift'][0] + 0.45, TL['lift'][0] + 0.95]
     TL['final'] = [TL['whip'][1], TL['whip'][1] + hold]
     TL['slash'] = [TL['final'][1], TL['final'][1] + 0.28]
     TL['split'] = [TL['slash'][1], TL['slash'][1] + 0.44]
@@ -117,7 +128,7 @@ def build(short):
     TL['dur'] = round(max(TL['accounts'] + (1.7 if short else 2.4), tail + (0.9 if short else 1.5)), 2)
     TL['rounds'] = R
     TL['sizes'] = {i['id']: png_size(i['image']) for i in CFG['items']}
-    TL['sizes']['__bag'] = png_size(CFG['bag']['image'])
+    if CFG.get('bag'): TL['sizes']['__bag'] = png_size(CFG['bag']['image'])
     return r3(TL)
 
 for short, name in ((False, 'timeline.json'), (True, 'timeline_short.json')):

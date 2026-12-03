@@ -5,3 +5,5 @@ sfx/kit/
 sfx/.raw_*
 .venv/
 raw/
+sfx/raw/
+public/mix*.wav

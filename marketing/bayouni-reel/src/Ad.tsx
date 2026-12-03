@@ -19,13 +19,13 @@ const loadFonts = () => {
   fontsStarted = true;
   const h = delayRender('fonts');
   Promise.all((C.fonts as {family: string; file: string; weight: string}[]).map((f) =>
-    new FontFace(f.family, `url(${staticFile(f.file)})`, {weight: String(f.weight)}).load().then((l) => document.fonts.add(l))))
+    new FontFace(f.family, `url(${staticFile(f.file)})`, {weight: String(f.weight), ...((f as any).range ? {unicodeRange: (f as any).range} : {})}).load().then((l) => document.fonts.add(l))))
     .then(() => continueRender(h)).catch((e) => { console.error(e); continueRender(h); });
 };
 loadFonts();
 
 // ─── timeline from context: the full film and the short cut share every scene ─
-type Round = {id: string; q: string; box: 'bag' | 'basket'; start?: number; clear?: number; type: number; step: number; enter: number;
+type Round = {id: string; q: string; box: 'bag' | 'basket' | 'cart'; start?: number; clear?: number; type: number; step: number; enter: number;
   cut: number; tap: number; pop: number; up: number; fall: number; close?: number; in: number; end: number};
 const TLCtx = createContext<any>(TL_FULL);
 const useTL = () => { const TL = useContext(TLCtx); return {TL, RS: TL.rounds as Round[], PO: TL.pour}; };
@@ -97,8 +97,16 @@ const Hint: React.FC<{o: number}> = ({o}) => {
 };
 const Screen: React.FC<{src: string}> = ({src}) => <Img src={staticFile(src)} style={{position: 'absolute', left: 0, top: 0, width: W, height: H, objectFit: 'cover'}} />;
 
-const Home: React.FC<{hint: number; children?: React.ReactNode}> = ({hint, children}) => (
-  <AbsoluteFill style={{background: '#fff'}}><Screen src={C.opening.screen} /><Hint o={hint} />{children}</AbsoluteFill>
+const Home: React.FC<{hint: number; sheet?: number; blur?: number; children?: React.ReactNode}> = ({hint, sheet = 1, blur = 0, children}) => (
+  C.opening.sheet ? (
+    <AbsoluteFill style={{background: '#fff'}}>
+      <AbsoluteFill style={{filter: `blur(${blur}px)`, transform: `scale(${1 + blur * 0.004})`}}><Screen src={C.opening.screen} /></AbsoluteFill>
+      <AbsoluteFill style={{background: `rgba(20,35,59,${0.18 * clamp(sheet * 1.4)})`}} />
+      {sheet > 0 && <AbsoluteFill style={{transform: `translateY(${(1 - sheet) * H}px)`, boxShadow: '0 -20px 60px rgba(20,35,59,.18)'}}>
+        <Screen src={C.opening.sheet} /><Hint o={hint} />{children}
+      </AbsoluteFill>}
+    </AbsoluteFill>
+  ) : <AbsoluteFill style={{background: '#fff'}}><Screen src={C.opening.screen} /><Hint o={hint} />{children}</AbsoluteFill>
 );
 const Results: React.FC<{id: string; query: string; caret?: number; hole?: boolean; cart?: number; bump?: number}> = ({id, query, caret = 0, hole = false, cart = 0, bump = 1}) => {
   const it = ITEM[id], src = staticFile(it.screen);
@@ -118,13 +126,15 @@ const Results: React.FC<{id: string; query: string; caret?: number; hole?: boole
         </>
       )}
       {C.cart && cart > 0 && (
-        <div style={{position: 'absolute', left: C.cart.x - 22, top: C.cart.y - 22, width: 44, height: 44, borderRadius: 22, background: C.cart.color, color: '#fff',
-          font: `700 26px ${B.font}`, display: 'flex', alignItems: 'center', justifyContent: 'center', transform: `scale(${bump})`, boxShadow: '0 0 0 4px #fff'}}>{cart}</div>
+        <div style={{position: 'absolute', left: C.cart.x - (C.cart.r ?? 22), top: C.cart.y - (C.cart.r ?? 22), width: 2 * (C.cart.r ?? 22), height: 2 * (C.cart.r ?? 22),
+          borderRadius: C.cart.r ?? 22, background: C.cart.color, color: '#fff', font: `700 ${(C.cart.r ?? 22) * 1.15}px ${B.font}`, display: 'flex', alignItems: 'center',
+          justifyContent: 'center', transform: `scale(${bump})`}}>{arDigits(cart)}</div>
       )}
       <Hint o={1} /><Typed text={query} caret={caret} />
     </AbsoluteFill>
   );
 };
+const arDigits = (n: number) => String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 const Final: React.FC = () => <AbsoluteFill style={{background: '#fff'}}><Screen src={C.final?.screen ?? C.opening.screen} /></AbsoluteFill>;
 const TapMark: React.FC<{t: number; at: number; x: number; y: number}> = ({t, at, x, y}) => {
   const d = t - at;
@@ -136,8 +146,8 @@ const TapMark: React.FC<{t: number; at: number; x: number; y: number}> = ({t, at
 };
 
 // ─── the bag: one photo, drawn twice (the inside of its back above the rim, then its front) ─
-const BG = C.bag;
-const [BW, BH] = (TL_FULL as any).sizes.__bag as [number, number];
+const BG = C.bag ?? {image: '', rim: 0, scale: 1, rest: [0, 0]};
+const [BW, BH] = ((TL_FULL as any).sizes.__bag ?? [1, 1]) as [number, number];
 const BK = BG.scale, REST = {cx: BG.rest[0], top: BG.rest[1]};
 const MOUTH_Y = REST.top + BG.rim * BK;
 type BagState = {cx: number; top: number; k: number; f: number; sq: number; dy: number; rot?: number};
@@ -226,7 +236,7 @@ const SearchBeat: React.FC<{t: number; r: Round; prev: Round; n0: number}> = ({t
 const ResultsBeat: React.FC<{t: number; r: Round; i: number}> = ({t, r, i}) => {
   const st = eOut(prog(t, r.cut, r.cut + 0.3));
   const it = t >= r.pop ? mix(tileOf(r.id), heroOf(r, i, t), clamp(spring(t, r.pop, 2.2, 0.6), 0, 1.08)) : null;
-  const badgeAt = r.pop + 0.36;
+  const badgeAt = r.box === 'cart' ? 1e9 : r.pop + 0.36;
   const [px, py] = ITEM[r.id].plus ?? [W / 2, H / 2];
   return (
     <AbsoluteFill style={{background: '#fff', overflow: 'hidden'}}>
@@ -313,6 +323,49 @@ const PourBeat: React.FC<{t: number}> = ({t}) => {
     </AbsoluteFill>
   );
 };
+// ─── their cart: the product is held big, then drops into the cart icon of their bottom bar ─
+const CA = C.cart ?? {};
+const BarSharp: React.FC<{id: string; q: string; cart: number; bump?: number}> = ({id, q, cart, bump}) => {
+  const [x0, y0, x1, y1] = CA.bar ?? [0, H - 260, W, H];
+  return <AbsoluteFill style={{clipPath: `inset(${y0}px ${W - x1}px ${H - y1}px ${x0}px round 40px)`}}><Results id={id} query={q} hole cart={cart} bump={bump} /></AbsoluteFill>;
+};
+const CartBeat: React.FC<{t: number; r: Round; i: number}> = ({t, r, i}) => {
+  const hero = heroOf(r, i, t);
+  const [ix, iy] = CA.icon ?? [CA.x, CA.y];
+  let it: Pose | null = hero;
+  if (t >= r.fall) {
+    const q = prog(t, r.fall, r.in);
+    if (q >= 1) it = null;
+    else {
+      const to: Pose = {x: ix, y: iy, w: 70, r: hero.r * 0.3, sh: 0.1};
+      it = mix(hero, to, eIn2(q)); it.x = lerp(hero.x, to.x, eOut(q)); it.o = 1 - prog(q, 0.82, 1);
+    }
+  }
+  const landed = t >= r.in, bump = landed ? clamp(spring(t, r.in, 3, 0.45), 0, 1.3) : 1;
+  const blur = lerp(0, 10, eOut(prog(t, r.up, r.up + 0.28))) * (1 - eOut(prog(t, r.in + 0.05, r.end)));
+  const cnt = landed ? i + 1 : i;
+  return (
+    <AbsoluteFill style={{background: '#fff', overflow: 'hidden'}}>
+      <AbsoluteFill style={{filter: `blur(${blur}px)`, transform: `scale(${1 + blur * 0.004})`}}><Results id={r.id} query={r.q} hole cart={cnt} bump={bump} /></AbsoluteFill>
+      <BarSharp id={r.id} q={r.q} cart={cnt} bump={bump} />
+      {landed && <div style={{position: 'absolute', left: ix - 70, top: iy - 70, width: 140, height: 140, borderRadius: 70, border: `4px solid ${CA.color}`,
+        opacity: 0.5 * (1 - prog(t, r.in, r.in + 0.45)), transform: `scale(${lerp(0.6, 1.5, eOut(prog(t, r.in, r.in + 0.45)))})`}} />}
+      {it && <Item id={r.id} p={it} />}
+    </AbsoluteFill>
+  );
+};
+const CartDive: React.FC<{t: number}> = ({t}) => {
+  const {TL, RS} = useTL();
+  const last = RS[RS.length - 1];
+  const [ix, iy] = CA.icon ?? [CA.x, CA.y];
+  const d = eIn(prog(t, TL.lift[0], TL.lift[1])), a = eOut(prog(t, TL.whip[0], TL.whip[1]));
+  return (
+    <AbsoluteFill style={{background: '#fff', overflow: 'hidden'}}>
+      <AbsoluteFill style={{...cam(lerp(1, 9, d), ix, iy), filter: `blur(${lerp(0, 14, d)}px)`}}><Results id={last.id} query={last.q} hole cart={RS.length} /></AbsoluteFill>
+      <AbsoluteFill style={{opacity: a, ...cam(lerp(1.3, 1.05, a), W / 2, H / 2), filter: `blur(${lerp(10, 0, a)}px)`}}><Final /></AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
 // the full bag is lifted away; the camera follows it up onto the final screen
 const LiftBeat: React.FC<{t: number}> = ({t}) => {
   const {TL, RS} = useTL();
@@ -351,7 +404,11 @@ const Slash: React.FC<{t: number}> = ({t}) => {
       <AbsoluteFill style={{clipPath: `polygon(0 ${yl}px, ${W}px ${yr}px, ${W}px ${H}px, 0 ${H}px)`, transform: `translate(${nx * d}px, ${ny * d}px) rotate(${-4 * sp}deg)`}}>{top}</AbsoluteFill>
       {q > 0 && <div style={{position: 'absolute', left: P1.x, top: P1.y - 4, width: len, height: 8, transformOrigin: '0 50%', transform: `rotate(${ang}deg)`,
         background: `linear-gradient(90deg, transparent, ${S.trail ?? '#fff'} 30%, ${S.trail ?? '#fff'})`, boxShadow: `0 0 20px 4px ${S.trail ?? '#fff'}`, opacity: 1 - sp * 1.6}} />}
-      {q > 0 && q < 1 && (
+      {q > 0 && q < 1 && S.image && (
+        <Img src={staticFile(S.image)} style={{position: 'absolute', left: sx - 260, top: sy - 40, width: 520, transformOrigin: '50% 50%',
+          transform: `rotate(${ang}deg) scale(${lerp(0.7, 1.15, Math.sin(Math.PI * q))})`, filter: `drop-shadow(0 0 18px ${S.trail ?? '#fff'})`}} />
+      )}
+      {q > 0 && q < 1 && !S.image && (
         <svg width="200" height="200" viewBox="-12 -12 24 24" style={{position: 'absolute', left: sx - 100, top: sy - 100, transform: `rotate(${q * 720}deg)`, filter: 'drop-shadow(0 10px 16px rgba(0,0,0,.4))'}}>
           <path d={S.path ?? 'M0 -11 Q1.8 -1.8 11 0 Q1.8 1.8 0 11 Q-1.8 1.8 -11 0 Q-1.8 -1.8 0 -11Z'} fill={S.color ?? '#111'} stroke={S.trail ?? '#fff'} strokeWidth="0.7" />
         </svg>
@@ -374,9 +431,10 @@ const EndText: React.FC<{t: number}> = ({t}) => {
     ? <>{s.split(E.accentWord)[0]}<span style={{color: E.accent}}>{E.accentWord}</span>{s.split(E.accentWord)[1]}</> : s);
   return (
     <>
-      <div style={{position: 'absolute', left: 60, right: 60, top: H * 0.333, textAlign: 'center', direction: RTL ? 'rtl' : 'ltr', color: '#fff'}}>
-        {(E.lines as string[]).map((s, i) => <div key={i} style={{font: `700 ${(E.sizes ?? [])[i] ?? E.size ?? 150}px/1.18 ${E.font}`, textShadow: '0 6px 30px rgba(0,0,0,.35)', ...line(TL.endLines[i])}}>{accent(s)}</div>)}
-        {E.sub && <div style={{font: `400 52px/1.4 ${E.subFont ?? E.font}`, color: '#EEF3F4', marginTop: 34, ...line(TL.endLines[TL.endLines.length - 1] + 0.16)}}>{E.sub}</div>}
+      {E.logo && <Img src={staticFile(E.logo)} style={{position: 'absolute', left: W / 2 - 240, top: H * 0.17, width: 480, ...line(TL.endText - 0.12)}} />}
+      <div style={{position: 'absolute', left: 60, right: 60, top: H * (E.logo ? 0.36 : 0.333), textAlign: 'center', direction: RTL ? 'rtl' : 'ltr', color: '#fff'}}>
+        {(E.lines as string[]).map((s, i) => <div key={i} style={{font: `800 ${(E.sizes ?? [])[i] ?? E.size ?? 150}px/1.25 ${E.font}`, textShadow: '0 6px 30px rgba(0,0,0,.35)', ...line(TL.endLines[i])}}>{accent(s)}</div>)}
+        {E.sub && <div style={{font: `400 48px/1.5 ${E.subFont ?? E.font}`, color: '#EEF3F4', marginTop: 40, whiteSpace: 'pre-line', ...line(TL.endLines[TL.endLines.length - 1] + 0.16)}}>{E.sub}</div>}
       </div>
       {E.handle && (
         <div style={{position: 'absolute', left: 0, right: 0, top: H * 0.672, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 22, direction: 'ltr', ...line(TL.accounts)}}>
@@ -407,15 +465,16 @@ const Film: React.FC = () => {
     const words = (O.question as string).split(' ');
     return (
       <AbsoluteFill style={{background: '#fff', overflow: 'hidden'}}>
-        <AbsoluteFill style={{...camStyle, filter: `blur(${lerp(O.blur ?? 6, 0, prog(t, TL.pull[0], TL.pull[0] + 0.5)) + diveBlur}px)`}}>
-          <Home hint={prog(t, TL.pull[0] + 0.25, TL.pull[0] + 0.5)}>{n >= 0 && <Typed text={[...T.q].slice(0, n).join('')} caret={t < T.enter ? caretBlink(t - T.type) : 0} />}</Home>
+        <AbsoluteFill style={{...camStyle, filter: O.sheet ? `blur(${diveBlur}px)` : `blur(${lerp(O.blur ?? 6, 0, prog(t, TL.pull[0], TL.pull[0] + 0.5)) + diveBlur}px)`}}>
+          <Home hint={prog(t, TL.pull[0] + 0.25, TL.pull[0] + 0.5)} blur={O.blur ?? 6} sheet={TL.sheet ? clamp(spring(t, TL.sheet[0], 1.9, 0.86), 0, 1.02) : 1}>{n >= 0 && <Typed text={[...T.q].slice(0, n).join('')} caret={t < T.enter ? caretBlink(t - T.type) : 0} />}</Home>
         </AbsoluteFill>
         <AbsoluteFill style={{opacity: 1 - prog(t, TL.pull[0], TL.pull[0] + 0.4),
           background: 'radial-gradient(ellipse 70% 30% at 50% 50%, rgba(255,255,255,.82) 0, rgba(255,255,255,.35) 55%, rgba(255,255,255,0) 100%)'}} />
+        {TL.searchTap && <TapMark t={t} at={TL.searchTap} x={O.searchTap[0]} y={O.searchTap[1]} />}
         {t < T.type && (
           <div style={{position: 'absolute', top: lerp(H / 2, BCY, qp), [RTL ? 'right' : 'left']: `calc(${(1 - qp) * 50}% + ${qp * edge}px)`,
             transform: `translate(${(RTL ? 1 : -1) * (1 - qp) * 50}%, -50%)`, display: 'flex', gap: qSize * 0.22, direction: RTL ? 'rtl' : 'ltr',
-            font: `700 ${qSize}px ${O.font}`, color: qCol, whiteSpace: 'nowrap', opacity: 1 - prog(t, T.type - 0.14, T.type - 0.04), lineHeight: 1.25,
+            font: `${O.weight ?? 700} ${qSize}px ${O.font}`, color: qCol, whiteSpace: 'nowrap', opacity: 1 - prog(t, T.type - 0.14, T.type - 0.04), lineHeight: 1.25,
             textShadow: [28, 28, 14, 6].map((r) => `0 0 ${r * lerp(1, 0.4, qp)}px rgba(255,255,255,${1 - prog(qp, 0.78, 1)})`).join(', ')}}>
             {words.map((w, i) => {
               const a = spring(t, TL.words[Math.min(i, TL.words.length - 1)] + Math.max(0, i - TL.words.length + 1) * 0.18, 2.2, 0.7);
@@ -431,10 +490,10 @@ const Film: React.FC = () => {
     if (t >= r.end) continue;
     if (i > 0 && t < r.cut) return <SearchBeat t={t} r={r} prev={RS[i - 1]} n0={i} />;
     if (t < r.up) return <ResultsBeat t={t} r={r} i={i} />;
-    return r.box === 'bag' ? <BagBeat t={t} r={r} i={i} /> : <BasketBeat t={t} r={r} i={i} />;
+    return r.box === 'bag' ? <BagBeat t={t} r={r} i={i} /> : r.box === 'cart' ? <CartBeat t={t} r={r} i={i} /> : <BasketBeat t={t} r={r} i={i} />;
   }
   if (TL.pour && t < TL.lift[0]) return <PourBeat t={t} />;
-  if (t < TL.whip[1]) return <LiftBeat t={t} />;
+  if (t < TL.whip[1]) return C.bag ? <LiftBeat t={t} /> : <CartDive t={t} />;
   if (t < TL.slash[0]) return <AbsoluteFill style={cam(lerp(1.05, 1, eOut(prog(t, TL.final[0], TL.final[1] + 0.3))), W / 2, H / 2)}><Final /></AbsoluteFill>;
   if (t < TL.split[1]) return <Slash t={t} />;
   return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}><EndBg /><EndText t={t} /></AbsoluteFill>;
