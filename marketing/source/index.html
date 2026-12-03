@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:Cairo;font-weight:400;src:url(assets/cairo-arabic-400-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:700;src:url(assets/cairo-arabic-700-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:900;src:url(assets/cairo-arabic-900-normal.woff2)}
+@font-face{font-family:Cairo;font-weight:400;src:url(assets/cairo-latin-400-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Cairo;font-weight:700;src:url(assets/cairo-latin-700-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Cairo;font-weight:900;src:url(assets/cairo-latin-900-normal.woff2);unicode-range:U+0000-00FF}
+@font-face{font-family:Tajawal;font-weight:700;src:url(assets/tajawal-arabic-700-normal.woff2)}
+@font-face{font-family:Tajawal;font-weight:400;src:url(assets/tajawal-arabic-400-normal.woff2)}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#000}
+#stage{position:relative;width:1080px;height:1920px;overflow:hidden;font-family:Cairo,sans-serif;color:#fff;
+  background:radial-gradient(120% 80% at 50% 30%,#0d3a73 0%,#07214a 45%,#030d1f 100%)}
+.abs{position:absolute}
+.center{left:0;right:0;text-align:center}
+svg{position:absolute;left:0;top:0;overflow:visible}
+.h1{font-weight:900;font-size:150px;line-height:1.15;letter-spacing:-1px}
+.h2{font-weight:900;font-size:96px;line-height:1.25}
+.h3{font-weight:700;font-size:58px;line-height:1.3}
+.glow{text-shadow:0 0 40px rgba(110,170,255,.55),0 6px 30px rgba(0,0,0,.35)}
+.word{display:inline-block;margin:0 14px}
+.card{position:absolute;left:140px;width:800px;height:800px;border-radius:60px;
+  background:linear-gradient(160deg,rgba(255,255,255,.18),rgba(255,255,255,.04));
+  border:2px solid rgba(255,255,255,.28);box-shadow:0 40px 120px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.4);
+  backdrop-filter:blur(6px)}
+.prop{position:absolute;right:110px;left:110px;height:170px;border-radius:40px;display:flex;align-items:center;gap:36px;padding:0 44px;
+  background:rgba(255,255,255,.08);border:2px solid rgba(160,200,255,.35)}
+.prop .chk{width:104px;height:104px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(140deg,#8fb6e6,#3f78c4);box-shadow:0 0 30px rgba(110,170,255,.6)}
+.prop .t{font-weight:900;font-size:58px;white-space:nowrap}
+.btn{display:inline-block;padding:26px 90px;border-radius:999px;font-weight:900;font-size:68px;color:#fff;
+  background:linear-gradient(135deg,#5f8fd0,#1f4f99);box-shadow:0 20px 60px rgba(31,79,153,.5)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <!-- background particles + waves -->
+  <svg id="bg" width="1080" height="1920"></svg>
+
+  <!-- S1: drop -->
+  <svg id="s1" width="1080" height="1920">
+    <defs>
+      <radialGradient id="dropG" cx="35%" cy="35%" r="70%">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#bcd3f0"/><stop offset="1" stop-color="#3f78c4"/>
+      </radialGradient>
+    </defs>
+    <path id="drop" d="M0,-90 C30,-40 55,-5 55,30 A55,55 0 1 1 -55,30 C-55,-5 -30,-40 0,-90Z" fill="url(#dropG)"/>
+    <g id="ripples"></g>
+    <g id="splash"></g>
+  </svg>
+  <div id="s1t" class="abs center" style="top:1180px">
+    <div id="s1a" class="h1 glow">كل قطرة</div>
+    <div id="s1b" class="h2" style="color:#bcd3f0">تحكي جودة</div>
+  </div>
+
+  <!-- S2: wave wipe + statement -->
+  <svg id="wipe" width="1080" height="1920"></svg>
+  <div id="s2" class="abs center" style="top:640px">
+    <div class="h1" id="s2a"><span class="word">حمّامك</span><span class="word">ومطبخك</span></div>
+    <div class="h2" id="s2b" style="margin-top:30px"><span class="word">يستاهلون</span><span class="word">الأفضل</span></div>
+    <div class="h3" id="s2c" style="margin-top:60px;color:#06214a;opacity:.85">فخامة تشوفها… وجودة تحسّها</div>
+  </div>
+
+  <!-- S3: categories -->
+  <div id="s3" class="abs" style="left:0;top:0;width:1080px;height:1920px">
+    <div id="s3h" class="abs center h3" style="top:260px;color:#bcd3f0">تشكيلة متكاملة لبيتك</div>
+    <div id="cards"></div>
+    <div id="dots" class="abs center" style="top:1700px"></div>
+  </div>
+
+  <!-- S4: value props -->
+  <div id="s4" class="abs" style="left:0;top:0;width:1080px;height:1920px">
+    <div id="s4h" class="abs center h2 glow" style="top:330px">ليش <span style="color:#8fb6e6">بايوني</span>؟</div>
+    <div id="props"></div>
+  </div>
+
+  <!-- S5: statement -->
+  <svg id="crack" width="1080" height="1920"></svg>
+  <div id="s5" class="abs center" style="top:700px">
+    <div id="s5a" class="h1 glow" style="font-size:250px">بايوني</div>
+    <div id="s5b" class="h2" style="font-size:120px;margin-top:10px">يكسر الساحة</div>
+    <div id="s5c" class="h3" style="margin-top:50px;color:#bcd3f0">والتفاصيل تفرق</div>
+  </div>
+
+  <!-- S6: end card -->
+  <div id="s6" class="abs" style="left:0;top:0;width:1080px;height:1920px;background:#fff">
+    <svg id="s6w" width="1080" height="1920"></svg>
+    <img id="logo" src="assets/logo.png" class="abs" style="left:110px;top:560px;width:860px">
+    <div id="s6a" class="abs center" style="top:1000px;color:#0b1e3a;font-weight:900;font-size:84px">بايوني للأدوات الصحية</div>
+    <div id="s6b" class="abs center" style="top:1150px;color:#3f78c4;font-family:Tajawal;font-weight:700;font-size:50px">كل احتياجات حمّامك ومطبخك في مكان واحد</div>
+    <div id="s6c" class="abs center" style="top:1330px"><span class="btn">تسوّق الآن</span></div>
+    <div id="s6d" class="abs center" style="top:1530px;color:#0b1e3a;font-weight:700;font-size:58px;direction:ltr;letter-spacing:1px">bayounishop.com.sa</div>
+  </div>
+
+  <div id="flash" class="abs" style="left:0;top:0;width:1080px;height:1920px;background:#fff;opacity:0"></div>
+</div>
+
+<script>
+const W=1080,H=1920,NS='http://www.w3.org/2000/svg';
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const p=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>1-Math.pow(1-x,3), ei=x=>x*x*x, eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(x-1,3)+c1*Math.pow(x-1,2)};
+const el=(tag,attrs)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e};
+function rng(s){return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+const show=(id,o)=>{$(id).style.opacity=o;$(id).style.visibility=o<=0.001?'hidden':'visible'};
+const tf=(id,s)=>{$(id).style.transform=s};
+
+// ---------- background bubbles ----------
+const R=rng(7),bubbles=[];
+const bg=$('bg');
+for(let i=0;i<46;i++){const c=el('circle',{fill:'none',stroke:'rgba(190,215,250,.35)','stroke-width':2});bg.appendChild(c);
+  bubbles.push({c,x:R()*W,y:R()*H,r:4+R()*18,sp:40+R()*120,ph:R()*6.28});}
+const bgWaves=[0,1,2].map(i=>{const pth=el('path',{fill:['rgba(188,211,240,.10)','rgba(95,143,208,.16)','rgba(63,120,196,.22)'][i]});bg.appendChild(pth);return pth});
+function wavePath(t,base,amp,len,speed,ph){let d=`M0,${H} L0,${base}`;for(let x=0;x<=W;x+=20){d+=` L${x},${base+Math.sin(x/len*6.283+t*speed+ph)*amp+Math.sin(x/(len*.53)*6.283-t*speed*.7)*amp*.35}`}return d+` L${W},${H}Z`}
+
+// ---------- S1 ----------
+const ripples=[0,1,2].map(i=>{const e=el('ellipse',{fill:'none',stroke:'#bcd3f0'});$('ripples').appendChild(e);return e});
+const R2=rng(3),drops=[];
+for(let i=0;i<14;i++){const c=el('circle',{fill:'#bcd3f0'});$('splash').appendChild(c);const a=-Math.PI*(0.1+0.8*R2());drops.push({c,vx:Math.cos(a)*(260+R2()*420),vy:Math.sin(a)*(700+R2()*600),r:5+R2()*10})}
+
+// ---------- S3 cards ----------
+const icons={
+ faucet:`<g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-170,120 L-170,40 Q-170,-60 -70,-60 L120,-60 Q170,-60 170,-10 L170,40"/><path d="M-230,120 L-110,120"/>
+   <path d="M-40,-60 L-40,-120 M-100,-130 L20,-130"/></g>
+   <path id="stream" d="" fill="#8fb6e6" opacity=".9"/>`,
+ shower:`<g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-180,200 L-180,-160 Q-180,-220 -120,-220 L40,-220 Q90,-220 90,-170 L90,-120"/>
+   <path d="M-20,-120 L200,-120 Q200,-60 90,-60 Q-20,-60 -20,-120Z"/></g><g id="showerDrops" fill="#8fb6e6"></g>`,
+ basin:`<g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-240,-20 L240,-20 Q240,170 0,170 Q-240,170 -240,-20Z"/><path d="M-60,170 L-40,250 L40,250 L60,170"/>
+   <path d="M0,-20 L0,-140 Q0,-170 40,-170 L90,-170 L90,-130"/></g><ellipse cx="0" cy="60" rx="150" ry="40" fill="#8fb6e6" opacity=".55"/>`,
+ toilet:`<g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+   <rect x="-120" y="-240" width="240" height="160" rx="26"/><path d="M-200,-60 L200,-60 Q200,90 60,120 L80,230 L-80,230 L-60,120 Q-200,90 -200,-60Z"/>
+   <path d="M-60,-200 L-10,-200"/></g>`,
+ accessories:`<g fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M-230,-170 L230,-170"/><circle cx="-250" cy="-170" r="22"/><circle cx="250" cy="-170" r="22"/>
+   <path d="M-150,-170 L-150,120 Q-150,150 -120,150 L60,150 Q90,150 90,120 L90,-170"/><path d="M-150,40 L90,40" opacity=".6"/>
+   <circle cx="170" cy="120" r="55"/><path d="M170,65 L170,-20"/></g>`
+};
+const cats=[['faucet','خلاطات وحنفيات'],['shower','أطقم دش'],['basin','مغاسل'],['toilet','كراسي حمّام'],['accessories','إكسسوارات حمّام']];
+const cardEls=cats.map(([ic,name],i)=>{
+  const d=document.createElement('div');d.className='card';d.style.top='470px';
+  d.innerHTML=`<svg width="800" height="800" style="left:0;top:0"><g transform="translate(400,330)">${icons[ic]}</g></svg>
+   <div class="abs center h2" style="top:600px;font-size:82px">${name}</div>`;
+  $('cards').appendChild(d);return d});
+const dotEls=cats.map(()=>{const s=document.createElement('span');s.style.cssText='display:inline-block;height:18px;border-radius:9px;margin:0 10px;background:#bcd3f0';$('dots').appendChild(s);return s});
+const showerDrops=[];
+{const g=document.querySelector('#showerDrops');for(let i=0;i<18;i++){const c=el('rect',{width:8,height:34,rx:4});g.appendChild(c);showerDrops.push({c,x:-10+(i%6)*38,o:i/18})}}
+
+// ---------- S4 props ----------
+const props=['جودة تدوم سنين','تصاميم عصرية وفخمة','أسعار تنافسية','تسوّق أونلاين بسهولة'];
+const propEls=props.map((t,i)=>{const d=document.createElement('div');d.className='prop';d.style.top=(620+i*230)+'px';
+  d.innerHTML=`<div class="chk"><svg width="104" height="104" style="position:relative"><path d="M28,54 L46,72 L78,36" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" class="ck"/></svg></div><div class="t">${t}</div>`;
+  $('props').appendChild(d);return d});
+
+// ---------- S5 crack ----------
+const crack=$('crack'),R3=rng(11),cracks=[];
+for(let i=0;i<16;i++){const a=i/16*6.283+R3()*.3;let x=540,y=960,d=`M${x},${y}`;const L=500+R3()*700;
+  for(let s=1;s<=7;s++){const r=L*s/7;x=540+Math.cos(a+(R3()-.5)*.35)*r;y=960+Math.sin(a+(R3()-.5)*.35)*r;d+=` L${x},${y}`}
+  const pth=el('path',{d,fill:'none',stroke:'#bcd3f0','stroke-width':3+R3()*5,'stroke-linecap':'round',pathLength:1,'stroke-dasharray':1});crack.appendChild(pth);cracks.push(pth)}
+const shards=[];for(let i=0;i<22;i++){const s=el('polygon',{points:'0,-22 18,10 -14,16',fill:'rgba(188,211,240,.75)'});crack.appendChild(s);const a=R3()*6.283;shards.push({s,vx:Math.cos(a)*(300+R3()*700),vy:Math.sin(a)*(300+R3()*700),rot:R3()*720-360})}
+
+// ---------- S6 waves ----------
+const s6w=[0,1].map(i=>{const e=el('path',{fill:i?'#5f8fd0':'#bcd3f0',opacity:i?.9:.8});$('s6w').appendChild(e);return e});
+
+// ================= RENDER =================
+window.render=function(t){
+  // background
+  bubbles.forEach(b=>{let y=((b.y-t*b.sp)%H+H)%H;b.c.setAttribute('cx',b.x+Math.sin(t*1.3+b.ph)*14);b.c.setAttribute('cy',y);b.c.setAttribute('r',b.r)});
+  bgWaves.forEach((w,i)=>w.setAttribute('d',wavePath(t,1560+i*90,26-i*4,700-i*120,1.4+i*.5,i*2)));
+
+  // ---- S1 (0-3.4) ----
+  const s1o=1-p(t,3.0,3.4);show('s1',s1o);show('s1t',s1o);
+  const fall=eo(0)+ei(p(t,0.2,1.05));const dy=-150+fall*1070;
+  const drop=$('drop');
+  if(t<1.05){drop.setAttribute('transform',`translate(540,${dy}) scale(${1-0.15*fall},${1+0.25*fall})`);drop.style.opacity=1}
+  else{const q=p(t,1.05,1.3);drop.setAttribute('transform',`translate(540,${920}) scale(${1+q*1.2},${(1-q)*.5})`);drop.style.opacity=1-q}
+  ripples.forEach((r,i)=>{const q=p(t,1.05+i*.22,2.6+i*.22);r.setAttribute('cx',540);r.setAttribute('cy',960);r.setAttribute('rx',eo(q)*(420+i*80));r.setAttribute('ry',eo(q)*(110+i*20));r.setAttribute('stroke-width',8*(1-q)+1);r.style.opacity=q>0?(1-q):0});
+  drops.forEach(d=>{const q=t-1.05;if(q<0||q>1){d.c.style.opacity=0;return}d.c.style.opacity=1-q;d.c.setAttribute('cx',540+d.vx*q);d.c.setAttribute('cy',960+d.vy*q+1500*q*q);d.c.setAttribute('r',d.r*(1-q*.5))});
+  {const a=eo(p(t,1.35,1.9)),b=eo(p(t,1.75,2.3));$('s1a').style.cssText=`opacity:${a};transform:translateY(${(1-a)*80}px);filter:blur(${(1-a)*14}px)`;
+   $('s1b').style.cssText=`opacity:${b};transform:translateY(${(1-b)*80}px);filter:blur(${(1-b)*14}px);color:#bcd3f0`;}
+
+  // ---- S2 wipe (3.0-7.6) ----
+  const wipeIn=eio(p(t,3.0,3.9)), wipeOut=eio(p(t,7.0,7.7));
+  const wp=$('wipe');wp.innerHTML='';
+  if(wipeIn>0&&wipeOut<1){
+    const lvl=H+120-wipeIn*(H+260), top=-140-wipeOut*0; // rise
+    const colors=['#bcd3f0','#8fb6e6','#5f8fd0'];
+    colors.forEach((c,i)=>{const base=lvl+i*70+ (wipeOut*(H+400)) ;const pth=el('path',{d:wavePath(t,base,40,800-i*150,2+i*.6,i*1.7),fill:c});
+      // fill path toward bottom; for wipe-out we push it down
+      wp.appendChild(pth)});
+  }
+  const s2v=p(t,3.6,3.9)*(1-p(t,6.9,7.2));show('s2',s2v);
+  $('s2').querySelectorAll('.word').forEach((w,i)=>{const q=back(p(t,3.75+i*.18,4.35+i*.18));w.style.transform=`translateY(${(1-q)*120}px) scale(${.8+.2*q})`;w.style.opacity=p(t,3.75+i*.18,4.1+i*.18);w.style.color=i<2?'#06214a':'#fff'});
+  {const q=eo(p(t,4.7,5.3));$('s2c').style.opacity=q*.85;$('s2c').style.transform=`translateY(${(1-q)*40}px)`}
+  $('s2a').style.transform=`scale(${1+p(t,3.9,7)*.06})`;
+
+  // ---- S3 categories (7.3-15.4) ----
+  const s3o=p(t,7.2,7.6)*(1-p(t,15.1,15.5));show('s3',s3o);
+  {const q=eo(p(t,7.3,7.9));$('s3h').style.transform=`translateY(${(1-q)*-60}px)`;$('s3h').style.opacity=q}
+  const per=1.55,c0=7.5;
+  cardEls.forEach((c,i)=>{const st=c0+i*per;const qi=p(t,st,st+.55),qo=p(t,st+per-.1,st+per+.35);
+    const inE=back(qi),outE=eio(qo);
+    const x=(1-inE)*-900+outE*1100, rot=(1-inE)*-12+outE*10, sc=.85+.15*cl(inE)-outE*.1;
+    c.style.transform=`translateX(${x}px) rotate(${rot}deg) scale(${sc})`;c.style.opacity=(qi>0&&qo<1)?1:0;
+    const svg=c.querySelector('svg g');svg.setAttribute('transform',`translate(400,330) scale(${.9+.1*Math.sin((t-st)*3)})`);
+    dotEls[i].style.width=(t>=st&&t<st+per?60:18)+'px';dotEls[i].style.opacity=(t>=st&&t<st+per)?1:.4;
+  });
+  {const s=$('stream');const q=p(t,c0+.4,c0+.9);const len=q*330;s.setAttribute('d',`M150,-10 L190,-10 L${186+Math.sin(t*20)*2},${-10+len} L${154+Math.sin(t*23)*2},${-10+len}Z`)}
+  showerDrops.forEach((d,i)=>{const lt=t-(c0+per);const ph=((lt*1.6+d.o)%1+1)%1;d.c.setAttribute('x',d.x);d.c.setAttribute('y',-50+ph*260);d.c.style.opacity=lt>0.3?(1-ph):0});
+
+  // ---- S4 props (15.4-21.2) ----
+  const s4o=p(t,15.3,15.7)*(1-p(t,20.8,21.2));show('s4',s4o);
+  {const q=back(p(t,15.4,16.0));$('s4h').style.transform=`scale(${.6+.4*q})`;$('s4h').style.opacity=p(t,15.4,15.7)}
+  propEls.forEach((d,i)=>{const st=16.0+i*.75;const q=back(p(t,st,st+.55));d.style.transform=`translateX(${(1-q)*-700}px)`;d.style.opacity=p(t,st,st+.25);
+    d.querySelector('.ck').setAttribute('stroke-dashoffset',1-eo(p(t,st+.35,st+.75)));
+    const pulse=p(t,st+.5,st+1.1);d.style.boxShadow=`0 0 ${60*Math.sin(pulse*Math.PI)}px rgba(110,170,255,${.6*Math.sin(pulse*Math.PI)})`});
+
+  // ---- S5 statement (21.2-25.6) ----
+  const s5o=p(t,21.1,21.3)*(1-p(t,25.2,25.6));show('s5',s5o);show('crack',s5o);
+  {const q=p(t,21.2,21.65);const sc=3.2-2.2*eo(q);$('s5a').style.transform=`scale(${sc})`;$('s5a').style.opacity=q;
+   const shake=t>21.65&&t<22.1?Math.sin(t*90)*14*(1-p(t,21.65,22.1)):0;$('s5').style.transform=`translate(${shake}px,${shake*.6}px)`;
+   const b=back(p(t,22.3,22.85));$('s5b').style.transform=`translateY(${(1-b)*120}px)`;$('s5b').style.opacity=p(t,22.3,22.6);
+   const c=eo(p(t,23.1,23.6));$('s5c').style.opacity=c;$('s5c').style.transform=`translateY(${(1-c)*40}px)`;
+   cracks.forEach((cr,i)=>cr.setAttribute('stroke-dashoffset',1-eo(p(t,21.65+i*.01,22.25+i*.01))));
+   crack.style.opacity=1-p(t,22.4,23.4)*0.7;
+   shards.forEach(s=>{const q=t-21.65;if(q<0||q>1.6){s.s.style.opacity=0;return}s.s.style.opacity=1-q/1.6;s.s.setAttribute('transform',`translate(${540+s.vx*q},${960+s.vy*q+400*q*q}) rotate(${s.rot*q}) scale(1.6)`)})}
+  $('stage').style.transform=`scale(${1+ (t>21.65&&t<22.0?.03*(1-p(t,21.65,22.0)):0)})`;
+
+  // ---- S6 end card (25.4-31) ----
+  const s6=p(t,25.4,25.9);show('s6',s6>0?1:0);
+  $('s6').style.clipPath=`circle(${eio(s6)*1300}px at 540px 960px)`;
+  s6w.forEach((w,i)=>w.setAttribute('d',wavePath(t,1720+i*60,30,800-i*200,2+i,i*2)));
+  {const q=eo(p(t,25.9,26.8));$('logo').style.clipPath=`inset(0 0 0 ${(1-q)*100}%)`;$('logo').style.transform=`scale(${.92+.08*q})`;
+   const a=eo(p(t,26.7,27.2));$('s6a').style.opacity=a;$('s6a').style.transform=`translateY(${(1-a)*50}px)`;
+   const b=eo(p(t,27.0,27.5));$('s6b').style.opacity=b;$('s6b').style.transform=`translateY(${(1-b)*50}px)`;
+   const c=back(p(t,27.4,27.9));$('s6c').style.opacity=p(t,27.4,27.6);$('s6c').style.transform=`scale(${c*(1+.04*Math.sin(Math.max(0,t-28)*6))})`;
+   const d=eo(p(t,27.8,28.3));$('s6d').style.opacity=d;}
+
+  // flashes on hard cuts
+  const fl=Math.max(1-p(t,21.65,21.95),0)*(t>=21.65?1:0)*.85 + (t>=25.4?(1-p(t,25.4,25.7))*.0:0);
+  $('flash').style.opacity=fl;
+};
+window.ready=document.fonts.ready.then(()=>Promise.all([...document.images].map(i=>i.decode())));
+</script>
+</body>
+</html>
